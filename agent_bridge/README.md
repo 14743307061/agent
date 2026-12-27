@@ -4,7 +4,7 @@
 
 ## 依赖与环境
 
-- Python 3.8+（实测 Python 3.x，Windows / Git Bash）
+- Python 3.8+（Windows / macOS / Linux 均可运行）
 - **仅使用标准库**：`argparse`、`json`、`os`、`sys`、`pathlib`、`typing`、`urllib`、测试用 `unittest`
 - 无需 `pip install`，无需网络，无需任何密钥或 Token 文件
 - 仓库根目录与 `agent_bridge/` 下的 `report.md`、`errors.log` 内容逐字节一致
@@ -117,24 +117,7 @@ python agent_bridge/agent_bridge.py \
 | `cmp` 提示两份 `report.md` 不同 / 跑完 `git status` 显示 `M` | Windows `core.autocrlf=true` 使 checkout 成 CRLF 而程序按 LF 写出；克隆前执行 `git config --global core.autocrlf false`，或重新克隆 |
 | 中文输出乱码 | 终端设为 UTF-8（Windows CMD 执行 `chcp 65001`） |
 
-## 运行命令与确定性自查
-
-```bash
-# 1) 生成 report.md 与 errors.log（默认读取 fixtures/fixtures.json）
-python agent_bridge/agent_bridge.py
-
-# 2) 运行全部单元测试（13 个）
-python -m unittest discover -s agent_bridge -p "test_*.py" -v
-
-# 3) 确定性自查：同输入连跑两次并比对
-python agent_bridge/agent_bridge.py
-cp agent_bridge/report.md /tmp/report_a.md && cp agent_bridge/errors.log /tmp/errors_a.log
-python agent_bridge/agent_bridge.py --report /tmp/report_b.md --errors /tmp/errors_b.log
-cmp /tmp/report_a.md /tmp/report_b.md && cmp /tmp/errors_a.log /tmp/errors_b.log
-cmp agent_bridge/report.md report.md && cmp agent_bridge/errors.log errors.log
-```
-
-真实 HTTPS 替换位（默认关闭，不硬编码任何凭据）：
+## 真实 HTTPS 替换位（可选，默认关闭，不硬编码任何凭据）
 
 ```bash
 AGENT_BRIDGE_TRANSPORT=https \
@@ -212,4 +195,4 @@ DETERMINISTIC_AND_ROOT_COPY_OK
 5. 核对 `errors.log` 四类异常 `MISSING_FIELD`、`JSON_PARSE_ERROR`、`QUOTA_429`、`AUTH_401_403` 均已出现，且单条异常未中断后续用例。
 6. 自查自修记录（现象 → 排查 → 结论 → 修改 → 验证）见根目录 `answer.md` 第 4 题第 7 节。
 7. 他人设备模拟验证：从 GitHub 全新 `git clone` 到独立临时目录（不带本工作区任何配置、按上文设 `core.autocrlf=false`、清空 `AGENT_BRIDGE_*` 环境变量），执行 README 命令 `Ran 13 tests ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`，根目录与 `agent_bridge/` 下文件 `cmp` 一致且 `git status` 干净。
-8. 多操作系统命令逐条实测：Windows Git Bash / PowerShell / CMD 与 macOS / Linux 的运行命令、子目录运行、显式路径参数均通过；跨平台字节校验输出 `ALL_OK`。在 Windows 路径 `/c/agent/尚硅谷` 复现 `CRYPT_E_NO_REVOCATION_CHECK` 后，以 `-c http.schannelCheckRevoke=false` 与 OpenSSL 后端两种方式克隆并跑通，排错方案已写入上文；仓库严格保持题目规定的 9 个文件，未新增额外文件。
+8. 多操作系统命令逐条实测：Windows Git Bash / PowerShell / CMD 与 macOS / Linux 的运行命令、子目录运行、显式路径参数均通过；跨平台字节校验输出 `ALL_OK`。在 Windows 环境复现 `CRYPT_E_NO_REVOCATION_CHECK` 后，以 `-c http.schannelCheckRevoke=false` 与 OpenSSL 后端两种方式克隆并跑通，排错方案已写入上文；仓库严格保持题目规定的 9 个文件，未新增额外文件。
