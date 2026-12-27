@@ -349,8 +349,8 @@ mcp_server_config:
 | 5 | 单测断言 + 全文检查 `UPSTREAM_RAW_BODY_LEAK_CHECK`、`should_be_ignored@example.com`、`custom(user)@example.com` | 报告中均无上游错误正文与自定义邮箱泄露 |
 | 6 | 核对 `errors.log` 四类异常 | `MISSING_FIELD`、`JSON_PARSE_ERROR`、`QUOTA_429`、`AUTH_401_403` 均出现，单条失败未中断 |
 | 7 | `find . -maxdepth 3 -type f` 与 `git status --short` | 提交目录仅含规定文件，无 `.env`、Token 或凭据文件 |
-| 8 | 从 GitHub 全新 `git clone` 到独立临时目录（模拟他人设备：`core.autocrlf=true`、无本地配置、清空 `AGENT_BRIDGE_*`），跑 README 命令与 `cmp` | `Ran 13 tests ... OK`，`report.md (53 lines)`、`errors.log (5 entries)`，根目录与子目录 `cmp` 一致，`git status` 干净 |
-| 9 | 在 `/c/agent/尚硅谷` 目录模拟他人克隆并逐条实测 README 中的 5 种单测命令、4 种 CLI 命令与跨平台字节校验；复现 `CRYPT_E_NO_REVOCATION_CHECK` 后用 OpenSSL 后端修复 | 全部 `OK`，`ALL_OK`；修复方案与排错表已写入 `README.md` 与 `agent_bridge/README.md` |
+| 8 | 从 GitHub 全新 `git clone` 到独立临时目录（模拟他人设备：按 README 设 `core.autocrlf=false`、无本地配置、清空 `AGENT_BRIDGE_*`），跑 README 命令与 `cmp` | `Ran 13 tests ... OK`，`report.md (53 lines)`、`errors.log (5 entries)`，根目录与子目录 `cmp` 一致，`git status` 干净 |
+| 9 | 在 `/c/agent/尚硅谷` 目录模拟他人克隆，复现并修复 `CRYPT_E_NO_REVOCATION_CHECK`；逐条实测 README 中 Windows Git Bash / PowerShell / CMD / macOS / Linux 命令与跨平台字节校验 | 全部 `OK`、`ALL_OK`；多操作系统命令与排错表已写入 `agent_bridge/README.md` |
 
 ### 4.7 自查自修记录（基于实际运行记录）
 
@@ -363,9 +363,9 @@ mcp_server_config:
 - **第三轮（他人设备克隆验证）自查自修**：
   - **现象**：把 GitHub 公开仓库全新克隆到独立临时目录（模拟他人设备，`core.autocrlf=true`），13 个单测虽全过，但 `cmp report.md agent_bridge/report.md` 报 `differ: byte 28, line 1`，且运行后 `git status --porcelain` 显示 `agent_bridge/report.md`、`errors.log` 为 `M`；另发现从仓库根目录直接 `python -m unittest discover -s . -p "test_*.py"` 得到 `Ran 0 tests`。
   - **排查**：检查字节与 git 配置，根目录 `report.md` 有 53 个 CRLF、子目录文件为 53 个 LF——他人 Windows git 默认 `core.autocrlf=true` 在 checkout 时把仓库 LF 转成 CRLF，而程序按 LF 写出，故两份文件不一致且工作区变脏；根目录 discover 为 0 是因为 `agent_bridge/` 无 `__init__.py`，unittest 不进入非包目录。
-  - **结论**：属仓库跨平台检出配置与测试包结构缺陷，不是业务逻辑或测试断言问题。
-  - **修改**：新增 `.gitattributes`（`* text=auto eol=lf`）强制所有文本按 LF 检出；新增 `agent_bridge/__init__.py` 重导出核心函数，使根目录与子目录两种 discover 都能发现全部 13 个用例；同步更新 `README.md` 运行说明与本自查记录。
-  - **验证**：重新从 GitHub 全新克隆到另一独立临时目录，在 `core.autocrlf=true`、无 `AGENT_BRIDGE_*` 环境变量下执行 README 命令、根目录 discover、子目录 discover、CLI 与 `cmp`，全部通过且 `git status` 干净。
+  - **结论**：属他人设备 git 换行配置与运行命令说明问题，不是业务逻辑或测试断言缺陷；为严格保持题目固定的 9 文件目录结构，最终不新增任何额外配置文件，改由 README 的运行命令与排错指引规避。
+  - **修改**：在 `agent_bridge/README.md` 增加按 Windows（Git Bash / PowerShell / CMD）、macOS、Linux 分节的完整运行命令：克隆前执行 `git config --global core.autocrlf false`、统一使用 `python -m unittest discover -s agent_bridge -p "test_*.py" -v`、Windows `CRYPT_E_NO_REVOCATION_CHECK` 两种解法、跨平台字节一致性校验与排错表；移除试加的 `.gitattributes`、`agent_bridge/__init__.py` 与根目录 `README.md`，保持 9 文件固定结构。
+  - **验证**：按 README 各节命令逐条实测（Windows Git Bash / PowerShell / CMD 语法、子目录运行、显式路径参数、跨平台字节校验），并从 GitHub 全新克隆验证 `Ran 13 tests ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`、`ALL_OK`、`git status` 干净。
 
 ### 4.8 上线当天异常同步消息（大量 `drain_budget_exceeded` 被误报「永久失败」）
 

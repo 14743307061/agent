@@ -9,92 +9,113 @@
 - 无需 `pip install`，无需网络，无需任何密钥或 Token 文件
 - 仓库根目录与 `agent_bridge/` 下的 `report.md`、`errors.log` 内容逐字节一致
 
-## 给他人 / 评阅人：克隆与多种运行方式
+## 给他人 / 评阅人：按操作系统运行
 
-仓库为 Public，无需登录、无需密钥、无需联网跑测试，仅需 Python 3.8+（标准库）。仓库带 `.gitattributes` 固定 LF 检出，别人设备 `core.autocrlf=true` 也不会产生行尾差异；`agent_bridge/__init__.py` 使根目录与子目录两种 `unittest discover` 均可发现全部 13 个用例。
+仓库为 Public，无需登录、无需密钥、无需联网跑测试，仅需 Python 3.8+（仅标准库）。请按自己的操作系统选择下面对应一节，整段复制执行即可。统一预期：`Ran 13 tests in ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`、`ALL_OK`，且 `git status --porcelain` 为空。
 
-### 1. 克隆仓库（任选一种）
+> Python 命令说明：Windows 通常用 `python`，macOS / Linux 通常用 `python3`；若其中一个报「找不到命令」，换成另一个即可。
 
-通用（Linux / macOS / 大多数 Windows 环境）：
+### Windows — Git Bash / MINGW64（推荐）
+
+先关闭 Git 自动换行转换（避免 Windows 默认 `core.autocrlf=true` 把仓库 LF 转成 CRLF，导致根目录与子目录两份报告行尾不一致）；若克隆时报 `CRYPT_E_NO_REVOCATION_CHECK`，再选一条 SSL 解法：
 
 ```bash
+git config --global core.autocrlf false
+
+# 正常克隆：
 git clone https://github.com/14743307061/agent.git
+# 若报 schannel: CRYPT_E_NO_REVOCATION_CHECK，改用下面任一条：
+# git -c http.schannelCheckRevoke=false clone https://github.com/14743307061/agent.git
+# git config --global http.sslBackend openssl && git clone https://github.com/14743307061/agent.git
+
 cd agent
-```
-
-若 Windows 报 `schannel: next InitializeSecurityContext failed: CRYPT_E_NO_REVOCATION_CHECK`（证书吊销检查失败，与项目和账号无关），**任选一种**解法后再克隆：
-
-```bash
-# 解法 A：单次关闭吊销检查，不改全局配置（推荐）
-git -c http.schannelCheckRevoke=false clone https://github.com/14743307061/agent.git
-cd agent
-
-# 解法 B：切换 OpenSSL 后端，一次配置长期生效
-git config --global http.sslBackend openssl
-git clone https://github.com/14743307061/agent.git
-cd agent
-
-# 解法 C：若解法 B 仍提示证书不受信任，指定本机已验证可用的系统 CA 包
-git -c http.sslBackend=openssl -c http.sslCAInfo="C:/Users/zt/.workbuddy/system-ca-bundle.pem" clone https://github.com/14743307061/agent.git
-cd agent
-```
-
-不用 Git 也可以：在 GitHub 页面点 **Code → Download ZIP**，解压后进入 `agent` 目录，直接执行下面任一运行方式。
-
-### 2. 运行单元测试（任选一种，均应得到 `Ran 13 tests ... OK`）
-
-```bash
-# 方式 A（推荐）：仓库根目录，指定子目录
 python -m unittest discover -s agent_bridge -p "test_*.py" -v
-
-# 方式 B：仓库根目录，默认 discover
-python -m unittest discover -s . -p "test_*.py" -v
-
-# 方式 C：进入 agent_bridge 目录运行
-cd agent_bridge && python -m unittest discover -s . -p "test_*.py" -v
-
-# 方式 D：按模块名或文件路径直接运行
-python -m unittest agent_bridge.test_agent_bridge -v
-python agent_bridge/test_agent_bridge.py -v
+python agent_bridge/agent_bridge.py
+cmp report.md agent_bridge/report.md && cmp errors.log agent_bridge/errors.log && echo ALL_OK
+git status --porcelain
 ```
 
-### 3. 运行 CLI 生成报告（任选一种）
+### Windows — PowerShell
+
+```powershell
+git config --global core.autocrlf false
+git clone https://github.com/14743307061/agent.git
+Set-Location agent
+python -m unittest discover -s agent_bridge -p "test_*.py" -v
+python agent_bridge/agent_bridge.py
+python -c "from pathlib import Path; assert Path('report.md').read_bytes()==Path('agent_bridge/report.md').read_bytes(); assert Path('errors.log').read_bytes()==Path('agent_bridge/errors.log').read_bytes(); print('ALL_OK')"
+git status --porcelain
+```
+
+若 PowerShell 下 `git clone` 报 `CRYPT_E_NO_REVOCATION_CHECK`，把克隆那条替换为：
+`git -c http.schannelCheckRevoke=false clone https://github.com/14743307061/agent.git`
+
+### Windows — CMD（命令提示符）
+
+```cmd
+chcp 65001
+git config --global core.autocrlf false
+git clone https://github.com/14743307061/agent.git
+cd agent
+python -m unittest discover -s agent_bridge -p "test_*.py" -v
+python agent_bridge\agent_bridge.py
+python -c "from pathlib import Path; assert Path('report.md').read_bytes()==Path('agent_bridge/report.md').read_bytes(); assert Path('errors.log').read_bytes()==Path('agent_bridge/errors.log').read_bytes(); print('ALL_OK')"
+git status --porcelain
+```
+
+### macOS
 
 ```bash
-# 方式 A（推荐）：仓库根目录，使用默认相对路径
-python agent_bridge/agent_bridge.py
+git clone https://github.com/14743307061/agent.git
+cd agent
+python3 -m unittest discover -s agent_bridge -p "test_*.py" -v
+python3 agent_bridge/agent_bridge.py
+cmp report.md agent_bridge/report.md && cmp errors.log agent_bridge/errors.log && echo ALL_OK
+git status --porcelain
+```
 
-# 方式 B：进入 agent_bridge 目录运行
-cd agent_bridge && python agent_bridge.py
+### Linux
 
-# 方式 C：显式指定全部路径（不受当前工作目录影响）
+```bash
+git clone https://github.com/14743307061/agent.git
+cd agent
+python3 -m unittest discover -s agent_bridge -p "test_*.py" -v
+python3 agent_bridge/agent_bridge.py
+cmp report.md agent_bridge/report.md && cmp errors.log agent_bridge/errors.log && echo ALL_OK
+git status --porcelain
+```
+
+### 不用 Git：下载 ZIP
+
+在 GitHub 页面点 **Code → Download ZIP**，解压进入 `agent` 目录，再按自己的系统执行上面对应的一段中的后 4 条命令（即 `python -m unittest ...` 起）。
+
+### 其他等价运行方式（全平台通用）
+
+```bash
+# 进入 agent_bridge 目录运行测试与 CLI
+cd agent_bridge
+python -m unittest discover -s . -p "test_*.py" -v
+python agent_bridge.py
+
+# 或直接按测试文件路径运行（回到仓库根目录）
+python agent_bridge/test_agent_bridge.py -v
+
+# 显式指定全部路径（不受当前工作目录影响）
 python agent_bridge/agent_bridge.py \
   --fixtures agent_bridge/fixtures/fixtures.json \
   --report agent_bridge/report.md \
   --errors agent_bridge/errors.log
-
-# 方式 D：Windows PowerShell / CMD（无需 Git Bash）
-python .\agent_bridge\agent_bridge.py
-python -m unittest discover -s agent_bridge -p "test_*.py" -v
 ```
 
-### 4. 一键完整验收（复制整段，含跨平台输出一致性检查）
-
-```bash
-python -m unittest discover -s agent_bridge -p "test_*.py" -v && python agent_bridge/agent_bridge.py && python -c "from pathlib import Path; assert Path('report.md').read_bytes()==Path('agent_bridge/report.md').read_bytes(); assert Path('errors.log').read_bytes()==Path('agent_bridge/errors.log').read_bytes(); print('ALL_OK')"
-```
-
-预期：`Ran 13 tests ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`、`ALL_OK`；`git status --porcelain` 为空。
-
-### 5. 常见问题排查
+### 常见问题排查
 
 | 现象 | 原因与处理 |
 | --- | --- |
-| `CRYPT_E_NO_REVOCATION_CHECK` | Windows `schannel` 证书吊销检查失败；按上文解法 A/B/C 任选一种 |
-| `Ran 0 tests` / `NO TESTS RAN` | 未进入仓库根目录，或 `discover -s` 指错目录；用方式 A `python -m unittest discover -s agent_bridge -p "test_*.py" -v` |
+| `CRYPT_E_NO_REVOCATION_CHECK` | Windows `schannel` 证书吊销检查失败，与项目和账号无关；用上文 `-c http.schannelCheckRevoke=false` 或 `http.sslBackend openssl` 克隆 |
+| `Ran 0 tests` / `NO TESTS RAN` | `agent_bridge/` 无 `__init__.py`，从仓库根目录直接 `discover -s .` 不会递归进入该目录；必须使用 `python -m unittest discover -s agent_bridge -p "test_*.py" -v`（或在 `agent_bridge` 目录内 `discover -s .`） |
 | `ModuleNotFoundError: No module named 'agent_bridge'` | 当前目录不是仓库根目录；先 `cd agent` |
-| `cmp` 提示两份 `report.md` 不同 | 旧克隆在 `core.autocrlf=true` 下被转成 CRLF；重新克隆或 `git checkout -- .`（`.gitattributes` 已固定 LF） |
-| 中文输出乱码 | 终端设为 UTF-8（Windows CMD 可先执行 `chcp 65001`） |
+| `cmp` 提示两份 `report.md` 不同 / 跑完 `git status` 显示 `M` | Windows `core.autocrlf=true` 使 checkout 成 CRLF 而程序按 LF 写出；克隆前执行 `git config --global core.autocrlf false`，或重新克隆 |
+| 中文输出乱码 | 终端设为 UTF-8（Windows CMD 执行 `chcp 65001`） |
 
 ## 运行命令与确定性自查
 
@@ -190,5 +211,5 @@ DETERMINISTIC_AND_ROOT_COPY_OK
 4. 核对 `report.md` 与 `errors.log` 均不含 `UPSTREAM_RAW_BODY_LEAK_CHECK`（fixture 中故意放置的上游错误正文探针）、不含 `should_be_ignored@example.com` 或 `custom(user)@example.com` 等自定义邮箱。
 5. 核对 `errors.log` 四类异常 `MISSING_FIELD`、`JSON_PARSE_ERROR`、`QUOTA_429`、`AUTH_401_403` 均已出现，且单条异常未中断后续用例。
 6. 自查自修记录（现象 → 排查 → 结论 → 修改 → 验证）见根目录 `answer.md` 第 4 题第 7 节。
-7. 他人设备模拟验证：从 GitHub 全新 `git clone` 到独立临时目录（不带本工作区任何配置、`core.autocrlf=true`、清空 `AGENT_BRIDGE_*` 环境变量），执行 README 命令 `Ran 13 tests ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`，根目录与 `agent_bridge/` 下文件 `cmp` 一致且 `git status` 干净。
-8. 多种运行方式逐条实测：单元测试 5 种命令（两种 discover、子目录 discover、按模块名、按文件路径）与 CLI 4 种命令（根目录默认、子目录、显式路径参数、PowerShell 写法）均 `OK`；跨平台字节校验脚本输出 `ALL_OK`。在 Windows 路径 `/c/agent/尚硅谷` 复现 `CRYPT_E_NO_REVOCATION_CHECK` 后，以 OpenSSL 后端 + 系统 CA 包克隆并跑通，排错方案已写入上文。
+7. 他人设备模拟验证：从 GitHub 全新 `git clone` 到独立临时目录（不带本工作区任何配置、按上文设 `core.autocrlf=false`、清空 `AGENT_BRIDGE_*` 环境变量），执行 README 命令 `Ran 13 tests ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`，根目录与 `agent_bridge/` 下文件 `cmp` 一致且 `git status` 干净。
+8. 多操作系统命令逐条实测：Windows Git Bash / PowerShell / CMD 与 macOS / Linux 的运行命令、子目录运行、显式路径参数均通过；跨平台字节校验输出 `ALL_OK`。在 Windows 路径 `/c/agent/尚硅谷` 复现 `CRYPT_E_NO_REVOCATION_CHECK` 后，以 `-c http.schannelCheckRevoke=false` 与 OpenSSL 后端两种方式克隆并跑通，排错方案已写入上文；仓库严格保持题目规定的 9 个文件，未新增额外文件。
