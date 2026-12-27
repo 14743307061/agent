@@ -14,6 +14,8 @@
 仓库为 Public，无需登录、无需密钥、无需联网跑测试，仅需 Python 3.8+（仅标准库）。请按自己的操作系统选择下面对应一节，整段复制执行即可。统一预期：`Ran 13 tests in ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`、`ALL_OK`，且 `git status --porcelain` 为空。
 
 > Python 命令说明：Windows 通常用 `python`，macOS / Linux 通常用 `python3`；若其中一个报「找不到命令」，换成另一个即可。
+>
+> 目录说明：克隆或解压后的目录名可自定义，下文运行命令均以「仓库根目录」（即能看到 `answer.md` 与 `agent_bridge/` 的目录）为当前目录，不依赖任何固定目录名。
 
 ### Windows — Git Bash / MINGW64（推荐）
 
@@ -28,7 +30,7 @@ git clone https://github.com/14743307061/agent.git
 # git -c http.schannelCheckRevoke=false clone https://github.com/14743307061/agent.git
 # git config --global http.sslBackend openssl && git clone https://github.com/14743307061/agent.git
 
-cd agent
+# 进入仓库根目录（含 answer.md 与 agent_bridge/）后执行：
 python -m unittest discover -s agent_bridge -p "test_*.py" -v
 python agent_bridge/agent_bridge.py
 cmp report.md agent_bridge/report.md && cmp errors.log agent_bridge/errors.log && echo ALL_OK
@@ -40,7 +42,7 @@ git status --porcelain
 ```powershell
 git config --global core.autocrlf false
 git clone https://github.com/14743307061/agent.git
-Set-Location agent
+# 进入仓库根目录（含 answer.md 与 agent_bridge/）后执行：
 python -m unittest discover -s agent_bridge -p "test_*.py" -v
 python agent_bridge/agent_bridge.py
 python -c "from pathlib import Path; assert Path('report.md').read_bytes()==Path('agent_bridge/report.md').read_bytes(); assert Path('errors.log').read_bytes()==Path('agent_bridge/errors.log').read_bytes(); print('ALL_OK')"
@@ -56,7 +58,7 @@ git status --porcelain
 chcp 65001
 git config --global core.autocrlf false
 git clone https://github.com/14743307061/agent.git
-cd agent
+# 进入仓库根目录（含 answer.md 与 agent_bridge/）后执行：
 python -m unittest discover -s agent_bridge -p "test_*.py" -v
 python agent_bridge\agent_bridge.py
 python -c "from pathlib import Path; assert Path('report.md').read_bytes()==Path('agent_bridge/report.md').read_bytes(); assert Path('errors.log').read_bytes()==Path('agent_bridge/errors.log').read_bytes(); print('ALL_OK')"
@@ -67,7 +69,7 @@ git status --porcelain
 
 ```bash
 git clone https://github.com/14743307061/agent.git
-cd agent
+# 进入仓库根目录（含 answer.md 与 agent_bridge/）后执行：
 python3 -m unittest discover -s agent_bridge -p "test_*.py" -v
 python3 agent_bridge/agent_bridge.py
 cmp report.md agent_bridge/report.md && cmp errors.log agent_bridge/errors.log && echo ALL_OK
@@ -78,7 +80,7 @@ git status --porcelain
 
 ```bash
 git clone https://github.com/14743307061/agent.git
-cd agent
+# 进入仓库根目录（含 answer.md 与 agent_bridge/）后执行：
 python3 -m unittest discover -s agent_bridge -p "test_*.py" -v
 python3 agent_bridge/agent_bridge.py
 cmp report.md agent_bridge/report.md && cmp errors.log agent_bridge/errors.log && echo ALL_OK
@@ -87,7 +89,7 @@ git status --porcelain
 
 ### 不用 Git：下载 ZIP
 
-在 GitHub 页面点 **Code → Download ZIP**，解压进入 `agent` 目录，再按自己的系统执行上面对应的一段中的后 4 条命令（即 `python -m unittest ...` 起）。
+在 GitHub 页面点 **Code → Download ZIP**，解压进入仓库根目录（即能看到 `answer.md` 与 `agent_bridge/` 的目录），再按自己的系统执行上面对应一段中的运行命令（从 `python -m unittest ...` 起）。
 
 ### 其他等价运行方式（全平台通用）
 
@@ -113,7 +115,7 @@ python agent_bridge/agent_bridge.py \
 | --- | --- |
 | `CRYPT_E_NO_REVOCATION_CHECK` | Windows `schannel` 证书吊销检查失败，与项目和账号无关；用上文 `-c http.schannelCheckRevoke=false` 或 `http.sslBackend openssl` 克隆 |
 | `Ran 0 tests` / `NO TESTS RAN` | `agent_bridge/` 无 `__init__.py`，从仓库根目录直接 `discover -s .` 不会递归进入该目录；必须使用 `python -m unittest discover -s agent_bridge -p "test_*.py" -v`（或在 `agent_bridge` 目录内 `discover -s .`） |
-| `ModuleNotFoundError: No module named 'agent_bridge'` | 当前目录不是仓库根目录；先 `cd agent` |
+| `ModuleNotFoundError: No module named 'agent_bridge'` | 当前目录不是仓库根目录；先进入包含 `answer.md` 与 `agent_bridge/` 的目录（克隆目录名可自定义） |
 | `cmp` 提示两份 `report.md` 不同 / 跑完 `git status` 显示 `M` | Windows `core.autocrlf=true` 使 checkout 成 CRLF 而程序按 LF 写出；克隆前执行 `git config --global core.autocrlf false`，或重新克隆 |
 | 中文输出乱码 | 终端设为 UTF-8（Windows CMD 执行 `chcp 65001`） |
 
