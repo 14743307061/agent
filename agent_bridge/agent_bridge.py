@@ -656,8 +656,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     report_md, errors_log = run(args.fixtures)
-    args.report.write_text(report_md, encoding="utf-8")
-    args.errors.write_text(errors_log, encoding="utf-8")
+    # 显式固定 LF 换行，保证 Windows 与跨平台连跑输出逐字节一致
+    with args.report.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(report_md)
+    with args.errors.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(errors_log)
     print(f"report: {args.report} ({len(report_md.splitlines())} lines)")
     print(f"errors: {args.errors} ({len([x for x in errors_log.splitlines() if x.strip()])} entries)")
     return 0

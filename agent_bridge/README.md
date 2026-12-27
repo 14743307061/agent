@@ -65,18 +65,19 @@ errors: agent_bridge/errors.log (5 entries)
 report: <tmp>/report.md (53 lines)
 errors: <tmp>/errors.log (5 entries)
 DETERMINISTIC_AND_ROOT_COPY_OK
-8d4ae5030edfed6548e751d2cf4bde7d6d8965fa443913dc841eb152eebe6e98 *report.md
-8d4ae5030edfed6548e751d2cf4bde7d6d8965fa443913dc841eb152eebe6e98 *../report.md
-120b8b52ef271e7d36efdb53e2859474086c5a3f295134a5c2a1d575e3d92774 *errors.log
-120b8b52ef271e7d36efdb53e2859474086c5a3f295134a5c2a1d575e3d92774 *../errors.log
+51afac9d58dda619f08a7cb677e99791da5e10f9df11a2a6bdd8ae6c7180b38c *report.md
+51afac9d58dda619f08a7cb677e99791da5e10f9df11a2a6bdd8ae6c7180b38c *../report.md
+8f4230b3029e2695b4b09ee4b14f400835249e3e3f6eb9d91ad6d58bb241017e *errors.log
+8f4230b3029e2695b4b09ee4b14f400835249e3e3f6eb9d91ad6d58bb241017e *../errors.log
 ```
 
 `report.md` 分组计数与示例行（摘自实际生成文件）：
 
 ```text
-## 可推进（5）
+## 可推进（6）
+| case:case-filter-02 | 可推进 | fixture:tool_cases/case-filter-02; tool=screen_creators; ok=true; rule=规则1/2/3; matched=2 | 仅作只读筛选结果向人展示；不得据此直接发信或修改数据 |
 | case:case-plan-01 | 可推进 | fixture:tool_cases/case-plan-01; tool=plan_invite_batch; ok=true; rule=规则1/2/3; ignored_input_fields=customEmail; queued=3; unique_emails=3 | 仅提交计划给人确认；queued 不等于已送达，未采信请求体邮箱 |
-## 需补信息（5）
+## 需补信息（4）
 | invite:C-1003/P-2001 | 需补信息 | fixture:invite_results/C-1003; status=skipped; reason=no_email; rule=规则2 | 服务端无有效邮箱，需补齐联系方式后再由人确认入队；不得表述为已投递 |
 ## 需人确认（3）
 | invite:C-1007/P-2001 | 需人确认 | fixture:invite_results/C-1007; status=duplicate; reason=duplicate_email; rule=规则2 | 重复项不重复发，需人确认去重范围；不得表述为已投递 |

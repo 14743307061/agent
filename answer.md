@@ -344,7 +344,7 @@ mcp_server_config:
 | --- | --- | --- |
 | 1 | `python -m unittest discover -s agent_bridge -p "test_*.py" -v` | `Ran 13 tests ... OK`（≥6 个单测全部通过） |
 | 2 | `python agent_bridge/agent_bridge.py` | `report.md (53 lines)`、`errors.log (5 entries)`，实际写出文件 |
-| 3 | 连跑两次 + `cmp report.md <tmp>/report.md` 与 `cmp errors.log <tmp>/errors.log` | `DETERMINISTIC_AND_ROOT_COPY_OK`；sha256：`report.md=8d4ae503...e6e98`、`errors.log=120b8b52...2774`，根目录与子目录一致 |
+| 3 | 连跑两次 + `cmp report.md <tmp>/report.md` 与 `cmp errors.log <tmp>/errors.log` | `DETERMINISTIC_AND_ROOT_COPY_OK`；sha256：`report.md=51afac9d...80b38c`、`errors.log=8f4230b3...41017e`，根目录与子目录一致，均为 LF 换行 |
 | 4 | `test_report_semantics_for_skipped_duplicate_and_drain` 与逐行核对 `report.md` | `skipped`/`duplicate` 行不含「已发送」；`drain_budget_exceeded` 行均含「需重试」「绝不标 sent」 |
 | 5 | 单测断言 + 全文检查 `UPSTREAM_RAW_BODY_LEAK_CHECK`、`should_be_ignored@example.com`、`custom(user)@example.com` | 报告中均无上游错误正文与自定义邮箱泄露 |
 | 6 | 核对 `errors.log` 四类异常 | `MISSING_FIELD`、`JSON_PARSE_ERROR`、`QUOTA_429`、`AUTH_401_403` 均出现，单条失败未中断 |
@@ -357,6 +357,7 @@ mcp_server_config:
 - **结论**：默认参数的语义（Global=不限地区）、必填字段校验范围、响应字段层级与报告措辞四处实现与规则/测试契约不一致，属实现缺陷而非测试缺陷（第二轮对测试预期中「C-1006 应被排除」的断言也按 Global 语义修正）。
 - **修改**：将 `region="Global"` 视为不限地区；`validate_required_fields` 仅校验显式列出的必填字段，并移除 `screen_creators` 对 `platform` 的必填要求；`plan_invite_batch` 把 `ignored_input_fields` 置于响应顶层；报告措辞统一为「不得表述为已投递」；说明行统一「需重试」措辞。
 - **验证**：重跑 `Ran 13 tests in 0.091s ... OK`；重新生成 `report.md (53 lines)`、`errors.log (5 entries)`；两次连跑 `cmp` 一致，四类异常齐全，关键词泄露检查通过。
+- **后续两轮自查与修正**：① 第三轮核对 `errors.log` 与报告分组时发现 `case-filter-02`（keyword 模式）仍被 `MISSING_FIELD` 隔离，排查为 `screen_creators` 的 `platform` 有默认值却被列为必填；移除该必填项后重跑，该用例进入「可推进」，分组计数变为 6/4/3/4/4，`errors.log` 降至 5 条且四类异常齐全。② 提交前 `git status --short` 显示 `agent_bridge/report.md`、`errors.log` 为 `M`，`git diff` 为整文件行尾差异；排查为 Windows 下 `write_text` 默认写出 CRLF 而仓库存 LF，改为 `open(..., newline="\n")` 固定 LF 后重跑、`cmp` 校验并重新提交，`git status` 干净。
 
 ### 4.8 上线当天异常同步消息（大量 `drain_budget_exceeded` 被误报「永久失败」）
 
