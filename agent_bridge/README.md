@@ -11,7 +11,7 @@
 
 ## 运行命令
 
-在仓库根目录执行：
+在仓库根目录执行（仓库带 `.gitattributes` 固定 LF 检出，别人设备 `core.autocrlf=true` 也不会产生行尾差异；`agent_bridge/__init__.py` 使根目录与子目录两种 `unittest discover` 均可发现全部 13 个用例）：
 
 ```bash
 # 1) 生成 report.md 与 errors.log（默认读取 fixtures/fixtures.json）
@@ -104,4 +104,5 @@ DETERMINISTIC_AND_ROOT_COPY_OK
 3. 逐行核对 `report.md`：所有 `skipped` / `duplicate` 行均未出现「已发送」；`drain_budget_exceeded` 行均含「需重试」与「绝不标 sent」。
 4. 核对 `report.md` 与 `errors.log` 均不含 `UPSTREAM_RAW_BODY_LEAK_CHECK`（fixture 中故意放置的上游错误正文探针）、不含 `should_be_ignored@example.com` 或 `custom(user)@example.com` 等自定义邮箱。
 5. 核对 `errors.log` 四类异常 `MISSING_FIELD`、`JSON_PARSE_ERROR`、`QUOTA_429`、`AUTH_401_403` 均已出现，且单条异常未中断后续用例。
-6. 自查自修记录（现象 → 排查 → 结论 → 修改 → 验证）见根目录 `answer.md` 第 4 题第 6 节。
+6. 自查自修记录（现象 → 排查 → 结论 → 修改 → 验证）见根目录 `answer.md` 第 4 题第 7 节。
+7. 他人设备模拟验证：从 GitHub 全新 `git clone` 到独立临时目录（不带本工作区任何配置、`core.autocrlf=true`、清空 `AGENT_BRIDGE_*` 环境变量），执行 README 命令 `Ran 13 tests ... OK`、`report.md (53 lines)`、`errors.log (5 entries)`，根目录与 `agent_bridge/` 下文件 `cmp` 一致且 `git status` 干净。

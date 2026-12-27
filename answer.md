@@ -349,6 +349,7 @@ mcp_server_config:
 | 5 | 单测断言 + 全文检查 `UPSTREAM_RAW_BODY_LEAK_CHECK`、`should_be_ignored@example.com`、`custom(user)@example.com` | 报告中均无上游错误正文与自定义邮箱泄露 |
 | 6 | 核对 `errors.log` 四类异常 | `MISSING_FIELD`、`JSON_PARSE_ERROR`、`QUOTA_429`、`AUTH_401_403` 均出现，单条失败未中断 |
 | 7 | `find . -maxdepth 3 -type f` 与 `git status --short` | 提交目录仅含规定文件，无 `.env`、Token 或凭据文件 |
+| 8 | 从 GitHub 全新 `git clone` 到独立临时目录（模拟他人设备：`core.autocrlf=true`、无本地配置、清空 `AGENT_BRIDGE_*`），跑 README 命令与 `cmp` | `Ran 13 tests ... OK`，`report.md (53 lines)`、`errors.log (5 entries)`，根目录与子目录 `cmp` 一致，`git status` 干净 |
 
 ### 4.7 自查自修记录（基于实际运行记录）
 
@@ -358,6 +359,12 @@ mcp_server_config:
 - **修改**：将 `region="Global"` 视为不限地区；`validate_required_fields` 仅校验显式列出的必填字段，并移除 `screen_creators` 对 `platform` 的必填要求；`plan_invite_batch` 把 `ignored_input_fields` 置于响应顶层；报告措辞统一为「不得表述为已投递」；说明行统一「需重试」措辞。
 - **验证**：重跑 `Ran 13 tests in 0.091s ... OK`；重新生成 `report.md (53 lines)`、`errors.log (5 entries)`；两次连跑 `cmp` 一致，四类异常齐全，关键词泄露检查通过。
 - **后续两轮自查与修正**：① 第三轮核对 `errors.log` 与报告分组时发现 `case-filter-02`（keyword 模式）仍被 `MISSING_FIELD` 隔离，排查为 `screen_creators` 的 `platform` 有默认值却被列为必填；移除该必填项后重跑，该用例进入「可推进」，分组计数变为 6/4/3/4/4，`errors.log` 降至 5 条且四类异常齐全。② 提交前 `git status --short` 显示 `agent_bridge/report.md`、`errors.log` 为 `M`，`git diff` 为整文件行尾差异；排查为 Windows 下 `write_text` 默认写出 CRLF 而仓库存 LF，改为 `open(..., newline="\n")` 固定 LF 后重跑、`cmp` 校验并重新提交，`git status` 干净。
+- **第三轮（他人设备克隆验证）自查自修**：
+  - **现象**：把 GitHub 公开仓库全新克隆到独立临时目录（模拟他人设备，`core.autocrlf=true`），13 个单测虽全过，但 `cmp report.md agent_bridge/report.md` 报 `differ: byte 28, line 1`，且运行后 `git status --porcelain` 显示 `agent_bridge/report.md`、`errors.log` 为 `M`；另发现从仓库根目录直接 `python -m unittest discover -s . -p "test_*.py"` 得到 `Ran 0 tests`。
+  - **排查**：检查字节与 git 配置，根目录 `report.md` 有 53 个 CRLF、子目录文件为 53 个 LF——他人 Windows git 默认 `core.autocrlf=true` 在 checkout 时把仓库 LF 转成 CRLF，而程序按 LF 写出，故两份文件不一致且工作区变脏；根目录 discover 为 0 是因为 `agent_bridge/` 无 `__init__.py`，unittest 不进入非包目录。
+  - **结论**：属仓库跨平台检出配置与测试包结构缺陷，不是业务逻辑或测试断言问题。
+  - **修改**：新增 `.gitattributes`（`* text=auto eol=lf`）强制所有文本按 LF 检出；新增 `agent_bridge/__init__.py` 重导出核心函数，使根目录与子目录两种 discover 都能发现全部 13 个用例；同步更新 `README.md` 运行说明与本自查记录。
+  - **验证**：重新从 GitHub 全新克隆到另一独立临时目录，在 `core.autocrlf=true`、无 `AGENT_BRIDGE_*` 环境变量下执行 README 命令、根目录 discover、子目录 discover、CLI 与 `cmp`，全部通过且 `git status` 干净。
 
 ### 4.8 上线当天异常同步消息（大量 `drain_budget_exceeded` 被误报「永久失败」）
 
