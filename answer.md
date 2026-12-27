@@ -350,6 +350,7 @@ mcp_server_config:
 | 6 | 核对 `errors.log` 四类异常 | `MISSING_FIELD`、`JSON_PARSE_ERROR`、`QUOTA_429`、`AUTH_401_403` 均出现，单条失败未中断 |
 | 7 | `find . -maxdepth 3 -type f` 与 `git status --short` | 提交目录仅含规定文件，无 `.env`、Token 或凭据文件 |
 | 8 | 从 GitHub 全新 `git clone` 到独立临时目录（模拟他人设备：`core.autocrlf=true`、无本地配置、清空 `AGENT_BRIDGE_*`），跑 README 命令与 `cmp` | `Ran 13 tests ... OK`，`report.md (53 lines)`、`errors.log (5 entries)`，根目录与子目录 `cmp` 一致，`git status` 干净 |
+| 9 | 在 `/c/agent/尚硅谷` 目录模拟他人克隆并逐条实测 README 中的 5 种单测命令、4 种 CLI 命令与跨平台字节校验；复现 `CRYPT_E_NO_REVOCATION_CHECK` 后用 OpenSSL 后端修复 | 全部 `OK`，`ALL_OK`；修复方案与排错表已写入 `README.md` 与 `agent_bridge/README.md` |
 
 ### 4.7 自查自修记录（基于实际运行记录）
 
