@@ -1,6 +1,6 @@
 # 技术实习生（AI Agent 研发工具方向）笔试答卷
 
-> 姓名：`<姓名>`（提交邮件主题按实际姓名填写）  
+> 姓名：张腾  
 > 提交物：本文件（第 1、2、4 题与加分题）+ `agent_bridge/`（第 3 题代码、fixtures、测试、README、报告、错误日志）+ 根目录 `report.md`、`errors.log`（与 `agent_bridge/` 下一致）  
 > 说明：本卷自包含；`report.md` / `errors.log` 由本地实跑生成，未改写运行输出。
 
