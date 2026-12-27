@@ -1,0 +1,5 @@
+[AUTH_401_403] source=case-err-401 detail=tool=screen_creators; http_status=401; 上游错误正文已隐藏
+[AUTH_401_403] source=case-err-403 detail=tool=tracking_write; http_status=403; 上游错误正文已隐藏
+[JSON_PARSE_ERROR] source=case-err-json-01 detail=tool=screen_creators; JSONDecodeError
+[MISSING_FIELD] source=case-err-missing-01 detail=tool=plan_invite_batch; missing=projectId
+[QUOTA_429] source=case-err-429 detail=tool=paid_email_extract; retry_after_seconds=42; 未发上游请求、未预扣积分

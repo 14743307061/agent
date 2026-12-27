@@ -1,0 +1,389 @@
+{
+  "meta": {
+    "fixture_version": "1.0",
+    "self_contained": true,
+    "description": "品牌达人合作平台 Agent Bridge 本地自包含测试数据；所有邮箱均为 example.com 测试地址，不含真实凭据或上游错误正文。"
+  },
+  "creators": [
+    {
+      "creatorId": "C-1001",
+      "name": "Alice Studio",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "gender": "female",
+      "followers": 250000,
+      "avgViews": 40000,
+      "hasContact": true,
+      "serverResolvedEmail": "alice@example.com"
+    },
+    {
+      "creatorId": "C-1002",
+      "name": "Ben Daily",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "light",
+      "gender": "male",
+      "followers": 80000,
+      "avgViews": 12000,
+      "hasContact": true,
+      "serverResolvedEmail": "ben@example.com"
+    },
+    {
+      "creatorId": "C-1003",
+      "name": "Cara Travel",
+      "platform": "TikTok",
+      "region": "SEA",
+      "language": "en",
+      "skinTone": "medium",
+      "gender": "female",
+      "followers": 150000,
+      "avgViews": 20000,
+      "hasContact": true,
+      "serverResolvedEmail": null
+    },
+    {
+      "creatorId": "C-1004",
+      "name": "Dan NoContact",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "light",
+      "gender": "male",
+      "followers": 500000,
+      "avgViews": 90000,
+      "hasContact": false,
+      "serverResolvedEmail": "dan@example.com"
+    },
+    {
+      "creatorId": "C-1005",
+      "name": "Eva Instagram",
+      "platform": "Instagram",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "gender": "female",
+      "followers": 320000,
+      "avgViews": 45000,
+      "hasContact": true,
+      "serverResolvedEmail": "eva@example.com"
+    },
+    {
+      "creatorId": "C-1006",
+      "name": "Finn Berlin",
+      "platform": "TikTok",
+      "region": "EU",
+      "language": "de",
+      "skinTone": "light",
+      "gender": "male",
+      "followers": 120000,
+      "avgViews": 18000,
+      "hasContact": true,
+      "serverResolvedEmail": "finn@example.com"
+    },
+    {
+      "creatorId": "C-1007",
+      "name": "Alice Alt Account",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "gender": "female",
+      "followers": 300000,
+      "avgViews": 50000,
+      "hasContact": true,
+      "serverResolvedEmail": "alice@example.com"
+    },
+    {
+      "creatorId": "C-1008",
+      "name": "Hana Already Contacted",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "medium",
+      "gender": "female",
+      "followers": 200000,
+      "avgViews": 30000,
+      "hasContact": true,
+      "serverResolvedEmail": "hana@example.com"
+    },
+    {
+      "creatorId": "C-1009",
+      "name": "Ivy Shorts",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "dark",
+      "gender": "female",
+      "followers": 95000,
+      "avgViews": 14000,
+      "hasContact": true,
+      "serverResolvedEmail": "ivy@example.com"
+    },
+    {
+      "creatorId": "C-1010",
+      "name": "Jack Reviews",
+      "platform": "TikTok",
+      "region": "US",
+      "language": "en",
+      "skinTone": "light",
+      "gender": "male",
+      "followers": 400000,
+      "avgViews": 60000,
+      "hasContact": true,
+      "serverResolvedEmail": "jack@example.com"
+    }
+  ],
+  "projects": [
+    {
+      "projectId": "P-2001",
+      "name": "春季新品合作",
+      "expired": false,
+      "already_contacted": ["C-1008"]
+    },
+    {
+      "projectId": "P-2002",
+      "name": "往期过期活动",
+      "expired": true,
+      "already_contacted": []
+    }
+  ],
+  "negotiation_threads": [
+    {
+      "threadId": "T-3001",
+      "projectId": "P-2001",
+      "brandId": "B-001",
+      "threadVersion": 3,
+      "editEnabled": false,
+      "deliverables": [
+        {"deliverableId": "D-01", "type": "video", "count": 1},
+        {"deliverableId": "D-02", "type": "story", "count": 2}
+      ],
+      "negotiationItems": [
+        {"itemId": "I-01", "deliverableId": "D-01", "amount": 1200, "currency": "USD"},
+        {"itemId": "I-02", "deliverableId": "D-02", "amount": 800, "currency": "USD"}
+      ]
+    },
+    {
+      "threadId": "T-3002",
+      "projectId": "P-2001",
+      "brandId": "B-001",
+      "threadVersion": 1,
+      "editEnabled": true,
+      "deliverables": [
+        {"deliverableId": "D-01", "type": "video", "count": 1},
+        {"deliverableId": "D-02", "type": "story", "count": 2}
+      ],
+      "negotiationItems": [
+        {"itemId": "I-01", "deliverableId": "D-01", "amount": 1200, "currency": "USD"}
+      ]
+    }
+  ],
+  "invite_results": [
+    {
+      "creatorId": "C-1001",
+      "projectId": "P-2001",
+      "status": "queued",
+      "detail": "已落库并入队，等待异步投递；queued 不等于已送达",
+      "ruleRef": "规则2"
+    },
+    {
+      "creatorId": "C-1003",
+      "projectId": "P-2001",
+      "status": "skipped",
+      "reason": "no_email",
+      "detail": "服务端未解析到有效邮箱",
+      "ruleRef": "规则2"
+    },
+    {
+      "creatorId": "C-1007",
+      "projectId": "P-2001",
+      "status": "duplicate",
+      "reason": "duplicate_email",
+      "detail": "与 C-1001 服务端解析邮箱相同",
+      "ruleRef": "规则2"
+    },
+    {
+      "creatorId": "C-1008",
+      "projectId": "P-2001",
+      "status": "duplicate",
+      "reason": "already_queued_or_sent",
+      "detail": "同一达人 + 项目已排队/已发送",
+      "ruleRef": "规则2"
+    },
+    {
+      "creatorId": "C-1009",
+      "projectId": "P-2001",
+      "status": "failed",
+      "reason": "drain_budget_exceeded",
+      "claimed": true,
+      "retryable": true,
+      "detail": "30000ms 排空预算到期，已认领但未投递",
+      "ruleRef": "规则2"
+    },
+    {
+      "creatorId": "C-1010",
+      "projectId": "P-2001",
+      "status": "failed",
+      "reason": "drain_budget_exceeded",
+      "claimed": true,
+      "retryable": true,
+      "detail": "30000ms 排空预算到期，已认领但未投递",
+      "ruleRef": "规则2"
+    },
+    {
+      "creatorId": "C-1002",
+      "projectId": "P-2002",
+      "status": "skipped",
+      "reason": "project_expired",
+      "detail": "项目已过期",
+      "ruleRef": "规则2"
+    }
+  ],
+  "tool_errors": {
+    "case-err-429": {
+      "code": "QUOTA_429",
+      "http_status": 429,
+      "retry_after_seconds": 42,
+      "safe_message": "配额预检超限，未发上游请求、未预扣积分；仅透出 Retry-After 秒数",
+      "upstream_body": "UPSTREAM_RAW_BODY_LEAK_CHECK_429"
+    },
+    "case-err-401": {
+      "code": "AUTH_401_403",
+      "http_status": 401,
+      "safe_message": "服务端身份解析失败，拒绝操作",
+      "upstream_body": "UPSTREAM_RAW_BODY_LEAK_CHECK_401"
+    },
+    "case-err-403": {
+      "code": "AUTH_401_403",
+      "http_status": 403,
+      "safe_message": "归属校验失败，拒绝操作",
+      "upstream_body": "UPSTREAM_RAW_BODY_LEAK_CHECK_403"
+    },
+    "case-custom-email-01": {
+      "code": "WRITE_BLOCKED_CUSTOM_EMAIL",
+      "http_status": 403,
+      "safe_message": "请求体邮箱一律不采信，且计划工具不得发送",
+      "upstream_body": "UPSTREAM_RAW_BODY_LEAK_CHECK_CUSTOM_EMAIL"
+    },
+    "case-write-01": {
+      "code": "WRITE_BLOCKED_EDIT_DISABLED",
+      "http_status": 403,
+      "safe_message": "编辑开关关闭，拒绝议价写操作",
+      "upstream_body": "UPSTREAM_RAW_BODY_LEAK_CHECK_WRITE"
+    }
+  },
+  "tool_cases": [
+    {
+      "id": "case-filter-01",
+      "tool": "screen_creators",
+      "params": {
+        "platform": "TikTok",
+        "region": "US",
+        "followerMin": 100000,
+        "mode": "pro"
+      }
+    },
+    {
+      "id": "case-filter-02",
+      "tool": "screen_creators",
+      "params": {
+        "mode": "keyword",
+        "aiQuery": "Alice"
+      }
+    },
+    {
+      "id": "case-plan-01",
+      "tool": "plan_invite_batch",
+      "params": {
+        "projectId": "P-2001",
+        "creatorIds": ["C-1001", "C-1002", "C-1003", "C-1007", "C-1008", "C-1010"],
+        "customEmail": "should_be_ignored@example.com"
+      }
+    },
+    {
+      "id": "case-plan-02",
+      "tool": "plan_invite_batch",
+      "params": {
+        "projectId": "P-2001",
+        "creatorIds": ["C-1002", "C-1002", "C-1009"]
+      }
+    },
+    {
+      "id": "case-check-01",
+      "tool": "check_negotiation_items",
+      "params": {
+        "threadId": "T-3001"
+      }
+    },
+    {
+      "id": "case-check-02",
+      "tool": "check_negotiation_items",
+      "params": {
+        "threadId": "T-3002"
+      }
+    },
+    {
+      "id": "case-custom-email-01",
+      "tool": "invite_batch_send",
+      "params": {
+        "projectId": "P-2001",
+        "creatorIds": ["C-1001"],
+        "recipientEmail": "custom(user)@example.com",
+        "sendImmediately": true
+      }
+    },
+    {
+      "id": "case-write-01",
+      "tool": "negotiation_write",
+      "params": {
+        "threadId": "T-3001",
+        "action": "counter_offer",
+        "amount": 1500
+      }
+    },
+    {
+      "id": "case-err-missing-01",
+      "tool": "plan_invite_batch",
+      "params": {
+        "creatorIds": ["C-1001"]
+      }
+    },
+    {
+      "id": "case-err-json-01",
+      "tool": "screen_creators",
+      "raw_json": "{\"platform\": \"TikTok\", \"region\": "
+    },
+    {
+      "id": "case-err-429",
+      "tool": "paid_email_extract",
+      "params": {
+        "creatorId": "C-1001"
+      }
+    },
+    {
+      "id": "case-err-401",
+      "tool": "screen_creators",
+      "params": {
+        "platform": "TikTok"
+      }
+    },
+    {
+      "id": "case-err-403",
+      "tool": "tracking_write",
+      "params": {
+        "orderId": "O-4001",
+        "action": "hide_entry"
+      }
+    },
+    {
+      "id": "case-drain-01",
+      "tool": "invite_drain_status",
+      "params": {
+        "projectId": "P-2001"
+      }
+    }
+  ]
+}
